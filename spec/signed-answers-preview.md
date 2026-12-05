@@ -1,6 +1,6 @@
 # AI Passport Signed Revocation Answers (Preview)
 
-**Version:** 0.1-preview (2026-12-07) · **Status:** Preview · **Conformance:** responder, caller ·
+**Version:** 0.1-preview (2026-12-05) · **Status:** Preview · **Conformance:** responder, caller ·
 **Licence:** Community Specification License 1.0 ([LICENSE.md](LICENSE.md))
 
 This preview proposes how a responder signs a Revocation Check v1 answer, so that a caller can
@@ -160,18 +160,20 @@ caller not authorized to see it, as RC§11 already allows, and SHOULD do so when
 an answer tied to information the caller volunteers:
 
 ```
-GET /revocation?subject=7a1f3c9e5b2d4e8f9a0b1c2d3e4f5a6b&binding=uSRzqnKpZrF6qTbt-ACGndznoa4MfYfxL0K7dQw1B3Y
+GET /revocation?subject=7a1f3c9e5b2d4e8f9a0b1c2d3e4f5a6b&commitment=uSRzqnKpZrF6qTbt-ACGndznoa4MfYfxL0K7dQw1B3Y
 ```
 
-`binding` is the base64url, without padding, of SHA-256 over a random salt of at least 16
+`commitment` is the base64url, without padding, of SHA-256 over a random salt of at least 16
 bytes followed by whatever the caller wants to commit to, such as a digest of the action. The
 responder learns nothing about the action from it, so the request still never names the
-action (RC§4, RC§5.3). The responder copies it into `asked.binding` and signs, and MUST send
-the answer with `Cache-Control: no-store` and `max_age` 0, since it answers one request.
+action (RC§4, RC§5.3). The responder copies it into `asked.commitment` and signs, and MUST
+send the answer with `Cache-Control: no-store` and `max_age` 0, since it answers one request.
 
-A v1 responder answers 400 to a parameter it does not support (RC§4), and a caller treats
-400 as revoked. So a caller MUST send `binding` only to a responder it has configured as
-supporting it. Under a limit of 0 (RC§5.3) the caller already asks once per action, so Tier 2
+RC§4 does not say what a v1 responder does with a parameter it does not know: the reference
+responder ignores it, and another may answer 400, which a caller treats as revoked. So a
+caller MUST send `commitment` only to a responder it has configured as supporting it, and a
+caller requiring Tier 2 MUST treat as revoked an answer whose signed `asked` does not carry
+the commitment it sent. Under a limit of 0 (RC§5.3) the caller already asks once per action, so Tier 2
 costs no more requests than Tier 1. That is also where evidence matters most.
 
 ## 7. Stapling and outages
