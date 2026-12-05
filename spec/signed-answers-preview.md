@@ -8,10 +8,12 @@ later show what it was told. It answers the questions of issue #11 (Revocation C
 q2, "evidence") and proposes one key rule for answers and for the SSF events of #4.
 
 > **Preview.** No compatibility promise (`VERSIONING.md`). It changes nothing in Revocation
-> Check v1: every member it adds is one a v1 caller does not read, and a caller that ignores
-> this document stays conforming. Nothing here lets a caller proceed where Revocation Check v1
-> denies. A signed answer is evidence only; it does not let a caller ride out an outage or
-> accept a stapled answer (§7).
+> Check v1 and only adds members to an answer. The reference and Go callers ignore members
+> they do not read, so they apply a signed answer as today, but v1 does not promise that of
+> every caller (unlike AIP§3 for a Passport); a caller that rejects them treats a signed answer
+> as revoked. Whether v1 should promise it is open question 1 (§8). Nothing here lets a caller
+> proceed where Revocation Check v1 denies. A signed answer is evidence only; it does not let a
+> caller ride out an outage or accept a stapled answer (§7).
 
 The key words MUST, MUST NOT, SHOULD, SHOULD NOT, REQUIRED, RECOMMENDED and MAY are to be
 interpreted as described in BCP 14 (RFC 2119, RFC 8174) when, and only when, they appear
@@ -67,7 +69,8 @@ Other status codes are not signed: a caller treats them as revoked whatever they
 A Tier 1 answer does not depend on who asked, so it stays cacheable as RC§5.3 describes, and
 a caller needs no new request header to receive it. A caller that does not read the added
 members applies the answer exactly as today; the reference caller (`valid_answer` in
-`conformance/vectors/generate.py`) reads only the members of RC§5.1.
+`conformance/vectors/generate.py`) and the Go caller example (`validAnswer` in
+`conformance/examples/go-caller/main.go`) read only the members of RC§5.1.
 
 ## 3. Keys
 
@@ -188,8 +191,8 @@ presenter learns about the subject's state, is the trade-off of RC§8 q2.
 ## 8. Open questions
 
 1. Should Revocation Check v1 say that a caller ignores members of an answer it does not
-   recognize, as AIP§3 says of a Passport? The reference caller already does, and this
-   preview relies on it.
+   recognize, as AIP§3 says of a Passport? The reference caller and the Go caller example
+   already do, and this preview relies on it.
 2. Where does an issuer publish its evidence period (§3.4), and the time from which a
    withdrawn answer key was compromised?
 3. Should a responder that signs some answers sign all of them, so that a missing signature
