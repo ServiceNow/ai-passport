@@ -487,7 +487,8 @@ Feedback on any of them is welcome.
    should let a caller ride out a brief outage without failing open is undecided. Signed
    answers would also allow stapling, where the presenter carries a recent answer: the
    trade-off made by OCSP stapling and by the OAuth Token Status List, between privacy and
-   availability on one side and freshness on the other.
+   availability on one side and freshness on the other. Signed answers as evidence are
+   proposed in [signed-answers-preview.md](signed-answers-preview.md) (Preview).
 3. **Granularity.** The running instances of one subject are revoked together. Withdrawing
    one needs a scope entry naming it, planned for the companion Scoped Revocation
    specification.
