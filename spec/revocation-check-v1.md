@@ -103,13 +103,16 @@ on GET /revocation?subject=S  or  GET /revocation?authority=A&identifier=I:
     rows  = active revocation records for (this issuer, subject)
     floor = minimum acceptable revision for (this issuer, subject); 1 if never raised
     lapsed = the current Passport for (this issuer, subject) is past its valid_to
+    shared = an active binding of the subject is also a binding, active or withdrawn,
+             of another subject under revocation
     return 200 { subject,
-                 revoked:               rows is not empty or lapsed,
+                 revoked:               rows is not empty or lapsed or shared,
                  revoked_scopes:        [],
                  min_required_revision: floor,
                  evaluated_at:          now(),
                  state_version:         current version for subject,
                  reason:                reason of the most recent row if any,
+                                        else "binding_revoked" if shared,
                                         else "no_active_passport" if lapsed,
                                         else "revision_withdrawn" if floor > 1 }
       combined with the parent's answer if the subject has a parent (§3.2)
@@ -145,6 +148,14 @@ may do. Scoped entries (§6) are the place for revoking part of what a subject m
   subject has a current Passport inside its window (§5.7).
 - The responder MUST treat the identifier as opaque and MUST NOT parse it to infer
   authority, tenancy or scope.
+- **A binding shared with a subject under revocation.** Asked by subject, a responder MUST
+  answer revoked, with `reason` `binding_revoked`, when an active binding of that subject is
+  also a binding, active or withdrawn, of another subject whose revocation is in force. The
+  issuer must not hold such a pair (AI Passport v1 §3.3); this keeps a verifier that asks by
+  subject from proceeding for an identity a revoked subject holds, as one that asks by
+  identity does (§3.1). The start and the end of that state are changes of the subject's
+  revocation state (§5.4). A pair shared with a subject that is not under revocation does not
+  revoke by subject; asked by identity it is `ambiguous_identity` (§3.1).
 - A caller MUST percent-encode every query parameter value (`subject`, `authority`,
   `identifier`) per RFC 3986, every reserved character included, as in RFC 6570 simple
   expansion; expanding a `{subject}` template (AI Passport v1 §7) does the same. The
@@ -366,7 +377,7 @@ second responder — will eventually deliver a stale "not revoked" over a fresh 
 | "revision_withdrawn" | Passports below the subject's minimum revision are withdrawn after a major revision (AI Passport v1 §5.1); the subject may act under the current one |
 | "unresolved_identity" | the identity asked about resolves to no subject (§3.1) |
 | "ambiguous_identity" | the identity asked about resolves to more than one subject (§3.1) |
-| "binding_revoked" | the identity asked about was a binding of the subject and has been withdrawn, or is a withdrawn binding of a subject under revocation (§3.1) |
+| "binding_revoked" | the identity asked about was a binding of the subject and has been withdrawn, or is a withdrawn binding of a subject under revocation, or an active binding is shared with one (§3, §3.1) |
 | "parent_revoked" | the subject is a deployment and its parent is revoked (§3.2) |
 
 A caller MUST NOT treat an unrecognized `reason` as grounds to proceed; `revoked` alone
@@ -506,6 +517,11 @@ Feedback on any of them is welcome.
    (AI Passport v1 §12 q8).
 6. **Registries.** Registries for `reason` values and scope entry types are not yet
    defined.
+7. **Asking by identity from a Passport.** A Passport's `status` carries only the `subject`
+   form of the request (AI Passport v1 §7), and answering by identity is optional (§3.1), so
+   a verifier cannot discover or form an identity request from the Passport. A second
+   member of `status`, such as an `identity_uri` template, is something we will look into
+   and discuss.
 
 ## 9. Not specified here
 

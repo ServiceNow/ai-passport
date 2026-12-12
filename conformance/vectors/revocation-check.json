@@ -2714,6 +2714,190 @@
         "outcome": "deny"
       },
       "applies_to": "responders that answer by identity (02 §3.1, optional)"
+    },
+    {
+      "id": "R35",
+      "description": "Asked by subject: an active binding of the subject is also an active binding of a subject under revocation (the issuer broke AI Passport v1 §3.3). Revoked, by subject as by identity (compare R13).",
+      "state": {
+        "now": "2026-10-15T14:03:11Z",
+        "subjects": {
+          "7a1f3c9e5b2d4e8f9a0b1c2d3e4f5a6b": {
+            "subject_type": "agent",
+            "passports": [
+              {
+                "revision": 3,
+                "issued_at": "2026-10-01T00:00:00Z"
+              }
+            ],
+            "state_version": 13,
+            "revocations": [],
+            "bindings": [
+              {
+                "authority": {
+                  "id": "https://login.example.net/tenant-42",
+                  "name": "Example IdP"
+                },
+                "identifier": "4f1c9a2e-77b0",
+                "type": "agent_id"
+              },
+              {
+                "authority": {
+                  "id": "https://issuer.example.com"
+                },
+                "identifier": "agent-record-19"
+              },
+              {
+                "authority": {
+                  "id": "https://issuer.example.com"
+                },
+                "identifier": "tool-record-7"
+              }
+            ]
+          },
+          "9c4e2a7b1d3f5e6a8b0c2d4e6f8a1b3c": {
+            "subject_type": "tool_server",
+            "passports": [
+              {
+                "revision": 1,
+                "issued_at": "2026-10-02T00:00:00Z"
+              }
+            ],
+            "state_version": 5,
+            "revocations": [
+              {
+                "reason": "withdrawn_by_operator",
+                "created_at": "2026-10-14T08:00:00Z"
+              }
+            ],
+            "bindings": [
+              {
+                "authority": {
+                  "id": "https://issuer.example.com"
+                },
+                "identifier": "tool-record-7"
+              }
+            ]
+          }
+        }
+      },
+      "request": {
+        "method": "GET",
+        "path": "/revocation",
+        "query": {
+          "subject": "7a1f3c9e5b2d4e8f9a0b1c2d3e4f5a6b"
+        }
+      },
+      "expected_response": {
+        "status": 200,
+        "headers_present": [
+          "Cache-Control"
+        ],
+        "body": {
+          "subject": "7a1f3c9e5b2d4e8f9a0b1c2d3e4f5a6b",
+          "revoked": true,
+          "revoked_scopes": [],
+          "min_required_revision": 1,
+          "evaluated_at": "2026-10-15T14:03:11Z",
+          "state_version": 13,
+          "reason": "binding_revoked"
+        }
+      },
+      "caller": {
+        "holds_passport": {
+          "subject": "7a1f3c9e5b2d4e8f9a0b1c2d3e4f5a6b",
+          "revision": 3
+        },
+        "outcome": "deny"
+      }
+    },
+    {
+      "id": "R36",
+      "description": "Asked by subject: the shared binding is with a subject that is not under revocation. Not revoked by subject; asked by identity it is ambiguous (R13).",
+      "state": {
+        "now": "2026-10-15T14:03:11Z",
+        "subjects": {
+          "7a1f3c9e5b2d4e8f9a0b1c2d3e4f5a6b": {
+            "subject_type": "agent",
+            "passports": [
+              {
+                "revision": 3,
+                "issued_at": "2026-10-01T00:00:00Z"
+              }
+            ],
+            "state_version": 12,
+            "revocations": [],
+            "bindings": [
+              {
+                "authority": {
+                  "id": "https://login.example.net/tenant-42",
+                  "name": "Example IdP"
+                },
+                "identifier": "4f1c9a2e-77b0",
+                "type": "agent_id"
+              },
+              {
+                "authority": {
+                  "id": "https://issuer.example.com"
+                },
+                "identifier": "agent-record-19"
+              },
+              {
+                "authority": {
+                  "id": "https://issuer.example.com"
+                },
+                "identifier": "tool-record-7"
+              }
+            ]
+          },
+          "9c4e2a7b1d3f5e6a8b0c2d4e6f8a1b3c": {
+            "subject_type": "tool_server",
+            "passports": [
+              {
+                "revision": 1,
+                "issued_at": "2026-10-02T00:00:00Z"
+              }
+            ],
+            "state_version": 4,
+            "revocations": [],
+            "bindings": [
+              {
+                "authority": {
+                  "id": "https://issuer.example.com"
+                },
+                "identifier": "tool-record-7"
+              }
+            ]
+          }
+        }
+      },
+      "request": {
+        "method": "GET",
+        "path": "/revocation",
+        "query": {
+          "subject": "7a1f3c9e5b2d4e8f9a0b1c2d3e4f5a6b"
+        }
+      },
+      "expected_response": {
+        "status": 200,
+        "headers_present": [
+          "Cache-Control"
+        ],
+        "body": {
+          "subject": "7a1f3c9e5b2d4e8f9a0b1c2d3e4f5a6b",
+          "revoked": false,
+          "revoked_scopes": [],
+          "min_required_revision": 1,
+          "evaluated_at": "2026-10-15T14:03:11Z",
+          "state_version": 12
+        }
+      },
+      "caller": {
+        "holds_passport": {
+          "subject": "7a1f3c9e5b2d4e8f9a0b1c2d3e4f5a6b",
+          "revision": 3
+        },
+        "outcome": "proceed"
+      }
     }
   ],
   "caller": [
