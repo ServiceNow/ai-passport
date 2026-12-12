@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- AI Passport v1 §3.3: a verifier MAY attribute a delegated call to the outermost actor
+  (`act`) of a token it accepts, using the actor's `iss` (or the token's) and `sub`.
+  Optional, so no conforming verifier allows more than before.
+- AI Passport v1 §14: a token that names an actor the verifier cannot resolve is not a call
+  from a user alone, and a verifier SHOULD NOT allow it because no Passport applies.
+  Answers #12.
+- AI Passport v1 §12: new item 17, call chains, as planned work.
+
 ## 1.0-draft.1 (2026-10-22)
 
 First public draft.
