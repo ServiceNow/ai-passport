@@ -90,6 +90,9 @@ on GET /revocation?subject=S  or  GET /revocation?authority=A&identifier=I:
                       return 200 { ...same..., reason: "binding_revoked" }
         if none:      return 200 { ...same..., reason: "unresolved_identity" }
         subject = the single match
+        if another subject, under revocation, has a withdrawn binding whose
+                  authority.id = A and identifier = I:
+                      return 200 { ...same..., reason: "binding_revoked" }
     else:
         subject = percent-decode(subject)
         if subject is absent or malformed: return 400
@@ -182,6 +185,11 @@ answers a request by identity with 400, which the caller treats as revoked (§5.
   is not also an active binding of some subject, the responder MUST answer revoked with
   `reason` `binding_revoked` and `subject` null, even while the subject's other bindings
   resolve normally. This withdraws one identity of an asset without withdrawing the asset.
+- **A withdrawn binding of a subject under revocation does not move.** Asked by an identity
+  that is an active binding of one subject and a withdrawn binding of another subject whose
+  revocation is in force, the responder MUST answer revoked with `reason` `binding_revoked`
+  and `subject` null, until that revocation is lifted. Otherwise rebuilding a revoked asset
+  under a new subject, with its identity moved over, would clear the revocation.
 - Answers with `reason` `unresolved_identity`, `ambiguous_identity` or `binding_revoked`
   carry `state_version` 0: they describe an identity, not a subject's revocation state.
 - Resolution and the revocation answer are evaluated together, in one request: an answer
@@ -358,7 +366,7 @@ second responder — will eventually deliver a stale "not revoked" over a fresh 
 | "revision_withdrawn" | Passports below the subject's minimum revision are withdrawn after a major revision (AI Passport v1 §5.1); the subject may act under the current one |
 | "unresolved_identity" | the identity asked about resolves to no subject (§3.1) |
 | "ambiguous_identity" | the identity asked about resolves to more than one subject (§3.1) |
-| "binding_revoked" | the identity asked about was a binding of the subject and has been withdrawn (§3.1) |
+| "binding_revoked" | the identity asked about was a binding of the subject and has been withdrawn, or is a withdrawn binding of a subject under revocation (§3.1) |
 | "parent_revoked" | the subject is a deployment and its parent is revoked (§3.2) |
 
 A caller MUST NOT treat an unrecognized `reason` as grounds to proceed; `revoked` alone

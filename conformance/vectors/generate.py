@@ -655,6 +655,9 @@ def respond(state, req):
             gone = any(has(s, True) for s in subs.values())
             return ident_answer("binding_revoked" if gone else "unresolved_identity")
         subject = active[0]
+        if any(has(s, True) and any("lifted_at" not in r for r in s.get("revocations", []))
+               for sid, s in subs.items() if sid != subject):
+            return ident_answer("binding_revoked")          # 02 §3.1: not rebound while revoked
     else:
         raw = q["subject"]
         if not raw or PCT.search(raw):
@@ -1248,10 +1251,17 @@ RESPONDER_VECTORS = [
                                            "type": "x_example_kind"}])}),
      by_identity(ISS, "tool-record-7"), ok200(rev_body(subject=T, sv=4)),
      {"subject": T, "revision": 1}, "proceed"),
+    ("R34", "Rebind of a revoked subject's pair: the pair was withdrawn from the tool server, "
+            "which is under revocation, and is now active on the invoice reconciler. It does "
+            "not resolve there while the revocation is in force (compare R17).",
+     st(**{S: sub_s(bindings=sub_s()["bindings"] + [bd(ISS, "tool-record-7")]),
+           T: sub_t(state_version=5, revocations=[ROW_OP],
+                    bindings=[bd(ISS, "tool-record-7", withdrawn=True)])}),
+     by_identity(ISS, "tool-record-7"), ident200("binding_revoked"), HELD_S3, "deny"),
 ]
 
 # Vectors that apply only to a responder that answers by identity (02 §3.1).
-BY_IDENTITY = {"R11", "R12", "R13", "R14", "R15", "R16", "R17", "R18", "R21", "R32", "R33"}
+BY_IDENTITY = {"R11", "R12", "R13", "R14", "R15", "R16", "R17", "R18", "R21", "R32", "R33", "R34"}
 
 CALLER_VECTORS = [
     ("C01", "403: not authorized to read.", {"status": 403}, None, "deny"),

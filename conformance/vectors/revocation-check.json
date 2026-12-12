@@ -2616,6 +2616,104 @@
         "outcome": "proceed"
       },
       "applies_to": "responders that answer by identity (02 §3.1, optional)"
+    },
+    {
+      "id": "R34",
+      "description": "Rebind of a revoked subject's pair: the pair was withdrawn from the tool server, which is under revocation, and is now active on the invoice reconciler. It does not resolve there while the revocation is in force (compare R17).",
+      "state": {
+        "now": "2026-10-15T14:03:11Z",
+        "subjects": {
+          "7a1f3c9e5b2d4e8f9a0b1c2d3e4f5a6b": {
+            "subject_type": "agent",
+            "passports": [
+              {
+                "revision": 3,
+                "issued_at": "2026-10-01T00:00:00Z"
+              }
+            ],
+            "state_version": 12,
+            "revocations": [],
+            "bindings": [
+              {
+                "authority": {
+                  "id": "https://login.example.net/tenant-42",
+                  "name": "Example IdP"
+                },
+                "identifier": "4f1c9a2e-77b0",
+                "type": "agent_id"
+              },
+              {
+                "authority": {
+                  "id": "https://issuer.example.com"
+                },
+                "identifier": "agent-record-19"
+              },
+              {
+                "authority": {
+                  "id": "https://issuer.example.com"
+                },
+                "identifier": "tool-record-7"
+              }
+            ]
+          },
+          "9c4e2a7b1d3f5e6a8b0c2d4e6f8a1b3c": {
+            "subject_type": "tool_server",
+            "passports": [
+              {
+                "revision": 1,
+                "issued_at": "2026-10-02T00:00:00Z"
+              }
+            ],
+            "state_version": 5,
+            "revocations": [
+              {
+                "reason": "withdrawn_by_operator",
+                "created_at": "2026-10-14T08:00:00Z"
+              }
+            ],
+            "bindings": [
+              {
+                "authority": {
+                  "id": "https://issuer.example.com"
+                },
+                "identifier": "tool-record-7",
+                "withdrawn": true
+              }
+            ]
+          }
+        }
+      },
+      "request": {
+        "method": "GET",
+        "path": "/revocation",
+        "query": {
+          "authority": "https://issuer.example.com",
+          "identifier": "tool-record-7"
+        }
+      },
+      "expected_response": {
+        "status": 200,
+        "headers_present": [
+          "Cache-Control"
+        ],
+        "body": {
+          "subject": null,
+          "revoked": true,
+          "revoked_scopes": [],
+          "min_required_revision": 0,
+          "evaluated_at": "2026-10-15T14:03:11Z",
+          "state_version": 0,
+          "reason": "binding_revoked"
+        }
+      },
+      "caller": {
+        "holds_passport": {
+          "subject": "7a1f3c9e5b2d4e8f9a0b1c2d3e4f5a6b",
+          "revision": 3
+        },
+        "outcome": "deny"
+      },
+      "applies_to": "responders that answer by identity (02 §3.1, optional)"
     }
   ],
   "caller": [

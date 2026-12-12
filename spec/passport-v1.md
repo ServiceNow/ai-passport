@@ -238,6 +238,12 @@ identifier of RFC 9493, and an identifier is meaningful only together with its a
   `authority.id` where present, otherwise `authority.name`, together with `identifier`. The
   issuer is the namespace (§8.3): it ensures that pair is unique among the bindings it
   holds. A pair that identifies two subjects identifies neither.
+- An issuer MUST NOT list in an active Passport a binding that it holds, or held, for a
+  subject whose revocation is in force, whether on the same asset record or another, until
+  that revocation is lifted by an authority permitted to write revocations (Revocation
+  Check v1 §3.1). An asset rebuilt under a new subject does not shed the revocation by taking
+  over the identity. Recognising it as a new asset, when it takes a new identity, is the
+  organisation's decision; this version cannot link the two.
 - A verifier MUST match an authenticated party only to a binding whose `authority.id`
   equals, exactly, an authority the verifier authenticates against and its configuration
   accepts from that `issuer` (§9.2), and whose `identifier` equals, exactly, the identifier
