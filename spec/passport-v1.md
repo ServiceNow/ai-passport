@@ -253,6 +253,19 @@ identifier of RFC 9493, and an identifier is meaningful only together with its a
   `authority.id` the verifier's configuration accepts from that `issuer` (§9.2). An
   identifier is never resolved from a value the presenter chose, such as a session name or
   a header, nor from the syntax of another value.
+- **Delegated calls.** Where the authentication is a token that the verifier accepts from
+  an authorization server, and the token names an actor (the `act` claim, RFC 8693 §4.1),
+  the AI asset in front of the verifier is the current actor: the outermost `act`. Its
+  authenticated pair is the actor's `iss` where it carries one, otherwise the token's
+  `iss`, together with the actor's `sub`. A verifier MAY resolve it this way only for an
+  authorization server that sets `act` from an authenticated actor, never from a value the
+  caller chose. The token's `sub` names whom the actor acts for and is not the AI asset in
+  front of the verifier. A nested `act` names an earlier actor, which this version does not
+  attribute. `client_id` is not resolved this way, because it names the requesting client,
+  which may host many agents. An issuer that binds such an asset lists, as `identifier`, the
+  `sub` value the authorization server emits for it as actor. Authorization servers are
+  encouraged to carry `iss` in `act`, so the actor's authority does not depend on the
+  token's.
 - A verifier that has authenticated the AI asset in front of it MUST NOT rely on a Passport
   whose `bindings` do not include the authenticated pair. It MAY fetch the current Passport
   by that pair, from the highest-ranked issuer its configuration accepts that authority
@@ -761,6 +774,11 @@ Feedback on any of them is welcome.
     across agents. Each needs a definition of its enforcement point (§3.1) before it is
     added; a verifier written against this version rejects a `subject_type` it does not
     recognize (§3).
+17. **Call chains.** This version attributes the current actor only (§3.3). Tracking the
+    chain of delegation, and how composition (§8.6) and structural delegation, such as a
+    subagent or a harness, relate to it, is planned for a later release. Until then a
+    verifier does not see the callers upstream of the party it authenticated, and the
+    Passport check does not cover them (§14).
 
 ## 13. Not specified here
 
@@ -789,6 +807,11 @@ Feedback on any of them is welcome.
   issuers that share an authority (§9.2).
 - **Bearer exposure.** A Passport is not an authentication credential (§3.3). Anyone who
   holds a copy can present it; it binds to the presenter only through authentication.
+- **Unattributed callers.** A Passport check starts from an identified AI asset. A call
+  whose runtime does not identify one, such as an agent calling with the user's own token,
+  is outside what the Passport can address. A token that names an actor the verifier
+  cannot resolve to a binding (§3.3) is not a call from a user alone: a verifier SHOULD NOT
+  allow it on the ground that no Passport applies to the caller.
 - **Freshness and time of use.** A verifier acts on state no older than the directive
   allows (§2.1). An irreversible action uses an answer no older than the organisation's short limit
   (Revocation Check v1 §5.3). A
