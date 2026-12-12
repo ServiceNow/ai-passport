@@ -812,6 +812,14 @@ Feedback on any of them is welcome.
   is outside what the Passport can address. A token that names an actor the verifier
   cannot resolve to a binding (§3.3) is not a call from a user alone: a verifier SHOULD NOT
   allow it on the ground that no Passport applies to the caller.
+- **Call chains.** A revocation answer about an asset covers that asset and its `parent`,
+  not the callers that handed it work. A verifier that knows another AI asset handed work
+  to the party in front of it SHOULD re-check that asset's revocation while the work runs,
+  and stop the work if it is revoked (see "Freshness and time of use"). How a verifier
+  learns of the upstream asset is outside this version (§12 item 17). Where it does not,
+  short-lived tokens, and an authorization server that checks the delegator at each token
+  exchange, reduce the time a handed-off task can outlive its delegator's revocation. They
+  do not remove it.
 - **Freshness and time of use.** A verifier acts on state no older than the directive
   allows (§2.1). An irreversible action uses an answer no older than the organisation's short limit
   (Revocation Check v1 §5.3). A
