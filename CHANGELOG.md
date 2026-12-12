@@ -9,6 +9,9 @@
   from a user alone, and a verifier SHOULD NOT allow it because no Passport applies.
   Answers #12.
 - AI Passport v1 §12: new item 17, call chains, as planned work.
+- AI Passport v1 §14: the revocation answer about an asset does not cover the callers that
+  handed it work. A verifier that knows of an upstream asset SHOULD re-check it while the
+  work runs. Answers #7.
 
 ## 1.0-draft.1 (2026-10-22)
 
