@@ -392,11 +392,15 @@ credential. It records what is known about the subject before it takes its first
 | `accountable` | array of `{role, principal, name}`; `role` is `owner` or `manager`; `principal` or `name`, at least one (§8.3) | yes — at least one `manager` |
 | `org_unit` | `{id, name}` — the organisational unit the subject serves; `id` or `name`, at least one (§8.3) | no |
 | `vendor` | `{entity, name}` — who built the subject; `entity` or `name`, at least one (§8.3) | no |
-| `risk_classification` | `{value}` — `low`, `medium`, `high`, `critical` or `unassessed` | no |
+| `risk_classification` | `{value, assessed_at}` — `value` is `low`, `medium`, `high`, `critical` or `unassessed`; `assessed_at` is OPTIONAL, see below | no |
 | `purpose` | `{intended_outcome, usage_area, output_type, people_affected, data_used, interaction_type, human_involvement_level, autonomy_level, additional_details}` — what the subject is for and how it is used; every member OPTIONAL. See §8.7 | no |
 | `cost_center` | `{id, name}` — the cost center the subject is charged to; `id` or `name`, at least one (§8.3) | no |
 | `composition` | `{entries, complete}` — what the subject is built from: models, tools, prompts and sub-systems. See §8.6 | no |
 
+- `assessed_at` (RFC 3339) is when the organisation last assessed or confirmed the
+  `risk_classification` for the asset as the revision carrying it describes it (§8.3). It
+  dates the assessment, not the Passport: a Passport signed again after an assessment keeps
+  the assessment's date. It lets a policy ask for "assessed within N months".
 - A `manager` maintains the subject and answers for it day to day. An `owner` answers for
   it financially and for the decision to keep it running. Both are people or teams inside
   the organisation that uses the subject, named by references (§8.3). An issuer
@@ -435,6 +439,12 @@ An issuer MUST NOT issue a Passport:
   tier; it is grounds to refuse.
 
 *Informative.* A classification still to be determined corresponds to `unassessed`.
+
+"Assessed" means assessed for the asset as the revision records it. When a major revision
+(§5.1) changes what the asset is built from or used for, the organisation confirms or
+reassesses the classification for it, and a classification carried over from an earlier
+revision stands only if the organisation confirmed it for this one. A confirmation that
+nothing relevant to risk changed counts.
 
 Every object that names a party or a component (an `accountable` entry, `org_unit`,
 `cost_center`, `vendor`, a `composition` entry) MUST carry a reference (`principal`, `id` or
@@ -494,6 +504,10 @@ For comparisons, verifiers use these orders, least to most restrictive:
 - `unassessed` compares equal to `critical`. Absence of an assessment is not an assessment
   of low risk.
 - A verifier MUST read an absent optional attribute as its least favourable value.
+- `assessed_at` is a member of an attribute, not an attribute. A verifier reads an absent
+  `assessed_at`, or one that is not an RFC 3339 timestamp, as unknown: a check that needs
+  the date, such as "assessed within N months", is not satisfied by it. Whether a policy
+  needs the date at all is the verifier's decision.
 - An unrecognized member or value of `business_context` MUST NOT satisfy a check; an
   unrecognized value of an ordered attribute compares as its most restrictive value.
 - A verifier MUST reject a Passport whose `accountable` contains no `manager` entry. This
