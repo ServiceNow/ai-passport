@@ -682,7 +682,17 @@ def answer(state, subject, seen=()):
     lapsed = all("valid_to" in p and ts(p["valid_to"]) <= ts(now) for p in current)  # 02 §5.7
     reason = (rows[-1]["reason"] if rows else "no_active_passport" if lapsed
               else "revision_withdrawn" if floor > 1 else None)
-    own = rev_body(subject, bool(rows) or lapsed, [], s["state_version"], reason, now, mr=floor)
+    mine = [b["authority"]["id"] + "\0" + b.get("identifier", "") for b in s.get("bindings", [])
+            if not b.get("withdrawn", False) and isinstance(b.get("authority"), dict)
+            and b["authority"].get("id")]
+    shared = any(any(authority_matches(c, m.split("\0")[0]) and c.get("identifier") == m.split("\0")[1]
+                     for m in mine for c in t.get("bindings", []))
+                 and any("lifted_at" not in r for r in t.get("revocations", []))
+                 for tid, t in state["subjects"].items() if tid != subject)  # 02 §3
+    if shared and not rows:
+        reason = "binding_revoked"
+    own = rev_body(subject, bool(rows) or lapsed or shared, [], s["state_version"], reason, now,
+                   mr=floor)
     par = s.get("parent")
     if par is None:
         return own
@@ -1258,6 +1268,17 @@ RESPONDER_VECTORS = [
            T: sub_t(state_version=5, revocations=[ROW_OP],
                     bindings=[bd(ISS, "tool-record-7", withdrawn=True)])}),
      by_identity(ISS, "tool-record-7"), ident200("binding_revoked"), HELD_S3, "deny"),
+    ("R35", "Asked by subject: an active binding of the subject is also an active binding of a "
+            "subject under revocation (the issuer broke AI Passport v1 §3.3). Revoked, by "
+            "subject as by identity (compare R13).",
+     st(**{S: sub_s(state_version=13, bindings=sub_s()["bindings"] + [bd(ISS, "tool-record-7")]),
+           T: sub_t(state_version=5, revocations=[ROW_OP])}),
+     by_subject(), ok200(rev_body(revoked=True, sv=13, reason="binding_revoked")),
+     HELD_S3, "deny"),
+    ("R36", "Asked by subject: the shared binding is with a subject that is not under "
+            "revocation. Not revoked by subject; asked by identity it is ambiguous (R13).",
+     st(**{S: sub_s(bindings=sub_s()["bindings"] + [bd(ISS, "tool-record-7")]), T: sub_t()}),
+     by_subject(), ok200(rev_body()), HELD_S3, "proceed"),
 ]
 
 # Vectors that apply only to a responder that answers by identity (02 §3.1).
