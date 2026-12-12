@@ -107,7 +107,7 @@ revocation endpoints with no other integration. Watch this repository (Releases)
 |---|---|---|
 | `spec/` | the two specifications | draft |
 | `conformance/` | the conformance suite: `run.py`, which tests a verifier, caller or responder through a small adapter, plus a reference adapter and server, and `examples/` | draft |
-| `conformance/vectors/` | 155 test vectors (81 Passport verification, 33 responder, 41 caller), the test JWKS, and the generator | draft |
+| `conformance/vectors/` | 156 test vectors (81 Passport verification, 34 responder, 41 caller), the test JWKS, and the generator | draft |
 | `LICENSE.md` | which licence applies where: Community Specification License 1.0 for the specifications, Apache License 2.0 for code and test data | |
 | `SCOPE.md`, `NOTICES.md`, `GOVERNANCE.md` | the Scope of the patent commitment, notices under the licence, and how a draft becomes approved | |
 | `AT_A_GLANCE.md`, `FAQ.md` | one-page summary, and how AI Passport relates to other work | draft |

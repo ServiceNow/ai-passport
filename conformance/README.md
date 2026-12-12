@@ -26,9 +26,9 @@ provide identity authentication, or make policy decisions.
 | Role | Command | Cases |
 |---|---|---|
 | Verifier | `run.py --role verifier --adapter ADAPTER_COMMAND` | 81 Passport vectors |
-| Caller | `run.py --role caller --adapter ADAPTER_COMMAND` | 41 caller vectors, plus each of the 33 responder answers as a caller receives it |
+| Caller | `run.py --role caller --adapter ADAPTER_COMMAND` | 41 caller vectors, plus each of the 34 responder answers as a caller receives it |
 | Caller, over HTTP | `run.py --role caller --adapter ADAPTER_COMMAND --http` | the same answers served by a local mock responder, including a timeout and a redirect to another origin; 17 cases that need an earlier, expired or reused answer, a set clock or the answering issuer are skipped |
-| Responder | `run.py --role responder --adapter ADAPTER_COMMAND` | 33 responder vectors. Add `--no-identity` if the responder does not answer by identity (Revocation Check v1 §3.1) |
+| Responder | `run.py --role responder --adapter ADAPTER_COMMAND` | 34 responder vectors. Add `--no-identity` if the responder does not answer by identity (Revocation Check v1 §3.1) |
 | Responder, live | `run.py --role responder --url URL [--subject S] [--header "Name: value"]` | 8 checks against a running endpoint that need no test state |
 
 `ADAPTER_COMMAND` is the command that starts your adapter, quoted, for example

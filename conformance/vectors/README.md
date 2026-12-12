@@ -9,7 +9,7 @@ where a vector and a spec disagree, the spec is right and the vector is a bug.
 |---|---|
 | `jwks.json` | the public verification key for the vectors, `kid` `k1`, ES256 |
 | `passport-verification.json` | 81 signed Passports, each with the time of checking, the presenter's identity if any, and the revocation answer the verifier receives; expected outcome and the step that decides it. `issuer` names the issuer the verifier is configured with, whose key set is `jwks` |
-| `revocation-check.json` | `responder`: 33 cases of responder state plus request, with the exact response and the caller's outcome. `caller`: 41 cases of what a caller receives, with its outcome |
+| `revocation-check.json` | `responder`: 34 cases of responder state plus request, with the exact response and the caller's outcome. `caller`: 41 cases of what a caller receives, with its outcome |
 | `generate.py` | writes the three JSON files; `--check` verifies them without writing |
 | `keygen.py` | makes the private signing key, for maintainers who re-sign the vectors |
 
@@ -143,8 +143,9 @@ identity in one request · R25 current Passport past `valid_to`, `no_active_pass
 parent · R27 deployment's own floor · R28 parent that cannot be resolved · R29 parent's floor
 not inherited · R30 deployment and parent both revoked, own reason · R31 `parent` null ·
 R32 identity matching only `authority.name`, unresolved · R33 identity matching
-`authority.id` beside a `name`, an unknown member and a `type`, resolved. R11–R18, R21, R32
-and R33 apply only to a responder that answers by identity.
+`authority.id` beside a `name`, an unknown member and a `type`, resolved · R34 a revoked
+subject's withdrawn pair, now active on another subject, `binding_revoked` (compare R17).
+R11–R18, R21, R32, R33 and R34 apply only to a responder that answers by identity.
 
 **Caller.** C01–C05 non-200 and timeout · C06 unparseable body · C07 `revoked` absent · C08
 expired answer · C09 stale `state_version` discarded · C10 newer restore applied · C11/C12
