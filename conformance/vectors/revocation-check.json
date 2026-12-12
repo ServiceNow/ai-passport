@@ -3684,6 +3684,39 @@
       "expected": {
         "outcome": "deny"
       }
+    },
+    {
+      "id": "C42",
+      "description": "A lapse answer (no_active_passport, state_version 13) was applied; after a successor ends the lapse, the new answer is not revoked with state_version 14. The higher version applies (02 §5.4, §5.7).",
+      "input": {
+        "holds_passport": {
+          "subject": "7a1f3c9e5b2d4e8f9a0b1c2d3e4f5a6b",
+          "revision": 3
+        },
+        "previously_applied": {
+          "subject": "7a1f3c9e5b2d4e8f9a0b1c2d3e4f5a6b",
+          "revoked": true,
+          "revoked_scopes": [],
+          "min_required_revision": 1,
+          "evaluated_at": "2026-10-15T14:03:11Z",
+          "state_version": 13,
+          "reason": "no_active_passport"
+        },
+        "received": {
+          "status": 200,
+          "body": {
+            "subject": "7a1f3c9e5b2d4e8f9a0b1c2d3e4f5a6b",
+            "revoked": false,
+            "revoked_scopes": [],
+            "min_required_revision": 1,
+            "evaluated_at": "2026-10-15T14:03:11Z",
+            "state_version": 14
+          }
+        }
+      },
+      "expected": {
+        "outcome": "proceed"
+      }
     }
   ]
 }

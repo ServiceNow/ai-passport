@@ -1373,6 +1373,11 @@ CALLER_VECTORS = [
             "irreversible actions (02 §5.3).",
      {"status": 200, "body": rev_body(), "headers": {"Cache-Control": "max-age=60"},
       "reused": True, "irreversible": True}, None, "deny", {"now": "2026-10-15T14:03:41Z"}),
+    ("C42", "A lapse answer (no_active_passport, state_version 13) was applied; after a successor "
+            "ends the lapse, the new answer is not revoked with state_version 14. The higher "
+            "version applies (02 §5.4, §5.7).",
+     {"status": 200, "body": rev_body(sv=14)},
+     rev_body(revoked=True, sv=13, reason="no_active_passport"), "proceed"),
 ]
 
 

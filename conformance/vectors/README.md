@@ -9,7 +9,7 @@ where a vector and a spec disagree, the spec is right and the vector is a bug.
 |---|---|
 | `jwks.json` | the public verification key for the vectors, `kid` `k1`, ES256 |
 | `passport-verification.json` | 81 signed Passports, each with the time of checking, the presenter's identity if any, and the revocation answer the verifier receives; expected outcome and the step that decides it. `issuer` names the issuer the verifier is configured with, whose key set is `jwks` |
-| `revocation-check.json` | `responder`: 33 cases of responder state plus request, with the exact response and the caller's outcome. `caller`: 41 cases of what a caller receives, with its outcome |
+| `revocation-check.json` | `responder`: 33 cases of responder state plus request, with the exact response and the caller's outcome. `caller`: 42 cases of what a caller receives, with its outcome |
 | `generate.py` | writes the three JSON files; `--check` verifies them without writing |
 | `keygen.py` | makes the private signing key, for maintainers who re-sign the vectors |
 
@@ -160,7 +160,8 @@ C32 `Age` past `max-age` · C33 reused without `Cache-Control` · C34 reused wit
 unparseable one · C35 reused within `max-age` · C36 no `Cache-Control` and `Age` above 0 ·
 C37 two `max-age` directives, the first counts · C38 another issuer's responder answered for
 the same subject string · C39 the held Passport's own issuer answered · C40 an irreversible
-action reuses an answer within 5 seconds · C41 past them. `received.irreversible` marks an
+action reuses an answer within 5 seconds · C41 past them · C42 a lapse ended by a successor:
+the higher `state_version` applies. `received.irreversible` marks an
 irreversible action.
 
 ## Running

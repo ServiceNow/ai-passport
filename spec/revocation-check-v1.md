@@ -334,7 +334,7 @@ use as its source. The request never names the action (§4).
 
 The responder MUST maintain per subject a `state_version` that increases whenever the
 subject's revocation state changes, revocation lifted included, and never decreases.
-The one exception is a lapse (§5.7), which a responder MAY answer without increasing it. A
+The one exception is the start of a lapse (§5.7), which a responder MAY answer without increasing it; its end is not an exception. A
 caller that retains answers MUST discard one whose `state_version` is lower than one it has
 already applied for the same subject. Of two answers with equal `state_version` for the
 same subject, both still within their directive, a caller MUST apply the more restrictive:
@@ -393,7 +393,10 @@ Because the lapse follows from the Passport itself, the responder MAY leave `sta
 unchanged (§5.4): a stale "not revoked" answer cannot outlive it for a caller holding that
 Passport, which rejects it after `valid_to` (AI Passport v1 §6), beyond the skew of AI
 Passport v1 §14; for a caller holding no Passport, the directive bounds it (§5.3). Issuing a successor lifts the
-lapse, unless another revocation is in force.
+lapse, unless another revocation is in force. Ending a lapse this way is a change of the subject's revocation state: the
+responder MUST increase `state_version` when it does (§5.4), whether or not it increased it
+when the lapse began. A lapse is in effect when the responder would answer
+`no_active_passport` at that moment; a successor issued before `valid_to` ends none.
 
 This asks nothing new of a caller, which already rejects a Passport outside its window
 (AI Passport v1 §6). It tells a caller that asks by identity, or holds no Passport, that the
